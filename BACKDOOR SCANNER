@@ -1,0 +1,184 @@
+local lp = game.Players.LocalPlayer
+local VIM = game:GetService("VirtualInputManager")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local foundRemote = nil
+
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "T2W_V2_Scanner"
+ScreenGui.Parent = game:GetService("CoreGui")
+ScreenGui.ResetOnSpawn = false
+
+local function makeDraggable(obj)
+    local dragging, dragInput, dragStart, startPos
+    obj.InputBegan:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+            dragging = true
+            dragStart = input.Position
+            startPos = obj.Position
+            input.Changed:Connect(function()
+                if input.UserInputState == Enum.UserInputState.End then dragging = false end
+            end)
+        end
+    end)
+    obj.InputChanged:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
+            dragInput = input
+        end
+    end)
+    UserInputService.InputChanged:Connect(function(input)
+        if input == dragInput and dragging then
+            local delta = input.Position - dragStart
+            obj.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+        end
+    end)
+end
+
+local function ShowHint(msg, permanent)
+    if foundRemote then
+        local code = [[
+            local h = Instance.new("Hint", workspace)
+            h.Text = "]] .. msg .. [["
+            if not ]] .. tostring(permanent) .. [[ then
+                task.wait(10)
+                h:Destroy()
+            else
+                h.Name = "T2W_BRANDING"
+            end
+        ]]
+        foundRemote:FireServer(code)
+    end
+end
+
+local ScanFrame = Instance.new("Frame", ScreenGui)
+ScanFrame.Size = UDim2.new(0, 300, 0, 180); ScanFrame.Position = UDim2.new(0.5, -150, 0.4, 0); ScanFrame.BackgroundColor3 = Color3.fromRGB(15, 15, 15); Instance.new("UICorner", ScanFrame); makeDraggable(ScanFrame)
+local ScanStroke = Instance.new("UIStroke", ScanFrame); ScanStroke.Thickness = 2.5
+local ScanTitle = Instance.new("TextLabel", ScanFrame); ScanTitle.Size = UDim2.new(1, 0, 0, 35); ScanTitle.BackgroundColor3 = Color3.fromRGB(25, 25, 25); ScanTitle.Text = "T2W V2 BACKDOOR SCANNER"; ScanTitle.Font = Enum.Font.GothamBold; ScanTitle.TextColor3 = Color3.new(1,1,1); ScanTitle.TextSize = 14
+
+local ScanBtn = Instance.new("TextButton", ScanFrame); ScanBtn.Size = UDim2.new(0.9, 0, 0, 45); ScanBtn.Position = UDim2.new(0.05, 0, 0.3, 0); ScanBtn.BackgroundColor3 = Color3.fromRGB(35, 35, 35); ScanBtn.Text = "SCAN"; ScanBtn.Font = Enum.Font.GothamBold; ScanBtn.TextColor3 = Color3.new(1, 1, 1); Instance.new("UICorner", ScanBtn)
+local LeaveBtn = Instance.new("TextButton", ScanFrame); LeaveBtn.Size = UDim2.new(0.9, 0, 0, 45); LeaveBtn.Position = UDim2.new(0.05, 0, 0.65, 0); LeaveBtn.BackgroundColor3 = Color3.fromRGB(255, 80, 80); LeaveBtn.Text = "LEAVE GAME"; LeaveBtn.Font = Enum.Font.GothamBold; LeaveBtn.TextColor3 = Color3.new(1, 1, 1); Instance.new("UICorner", LeaveBtn)
+
+local MainFrame = Instance.new("Frame", ScreenGui); MainFrame.Size = UDim2.new(0, 400, 0, 420); MainFrame.Position = UDim2.new(0.5, -200, 0.5, -210); MainFrame.BackgroundColor3 = Color3.fromRGB(15, 15, 15); MainFrame.Visible = false; makeDraggable(MainFrame)
+local MainStroke = Instance.new("UIStroke", MainFrame); MainStroke.Thickness = 2.5
+local Title = Instance.new("TextLabel", MainFrame); Title.Size = UDim2.new(1, 0, 0, 35); Title.BackgroundColor3 = Color3.fromRGB(25, 25, 25); Title.Text = "T2W V2 BACKDOOR SCANNER"; Title.Font = Enum.Font.GothamBold; Title.TextColor3 = Color3.new(1,1,1)
+
+local TarName = Instance.new("TextBox")
+local MsgBox = Instance.new("TextBox")
+
+LeaveBtn.MouseButton1Click:Connect(function() lp:Kick("Left via T2W V2") end)
+
+ScanBtn.MouseButton1Click:Connect(function()
+    local r = game:GetService("ReplicatedStorage"):FindFirstChild("RemoteEvent", true) or game:GetService("ReplicatedStorage"):FindFirstChild("SayMessageRequest", true)
+    if r then 
+        foundRemote = r
+        TarName.Text = ""; MsgBox.Text = "" 
+        ScanFrame.Visible = false; MainFrame.Visible = true 
+        ShowHint("T2W V2 BACKDOOR SCANNER | SUBSCRIBE TO @TAP2WINYT FOR MORE", true)
+    else 
+        ScanBtn.Text = "NOT FOUND"; task.wait(1); ScanBtn.Text = "SCAN" 
+    end
+end)
+
+local function OpenKeyboard()
+    local KFrame = Instance.new("Frame", ScreenGui); KFrame.Size = UDim2.new(0, 520, 0, 280); KFrame.Position = UDim2.new(0.5, -260, 0.5, -140); KFrame.BackgroundColor3 = Color3.fromRGB(15,15,15); KFrame.BorderSizePixel = 2; KFrame.BorderColor3 = Color3.fromRGB(200,0,255); makeDraggable(KFrame)
+    local KTitle = Instance.new("TextLabel", KFrame); KTitle.Size = UDim2.new(1, 0, 0, 30); KTitle.BackgroundColor3 = Color3.fromRGB(25,25,25); KTitle.Text = "T2W V2 BACKDOOR SCANNER - ∞•T2W KEYBOARD•∞"; KTitle.Font = Enum.Font.GothamBold; KTitle.TextSize = 14
+    RunService.RenderStepped:Connect(function() KTitle.TextColor3 = Color3.fromHSV(tick()%5/5, 1, 1) end)
+    local keyMap = {["1"]=Enum.KeyCode.One,["2"]=Enum.KeyCode.Two,["3"]=Enum.KeyCode.Three,["4"]=Enum.KeyCode.Four,["5"]=Enum.KeyCode.Five,["6"]=Enum.KeyCode.Six,["7"]=Enum.KeyCode.Seven,["8"]=Enum.KeyCode.Eight,["9"]=Enum.KeyCode.Nine,["0"]=Enum.KeyCode.Zero,["Q"]=Enum.KeyCode.Q,["W"]=Enum.KeyCode.W,["E"]=Enum.KeyCode.E,["R"]=Enum.KeyCode.R,["T"]=Enum.KeyCode.T,["Y"]=Enum.KeyCode.Y,["U"]=Enum.KeyCode.U,["I"]=Enum.KeyCode.I,["O"]=Enum.KeyCode.O,["P"]=Enum.KeyCode.P,["A"]=Enum.KeyCode.A,["S"]=Enum.KeyCode.S,["D"]=Enum.KeyCode.D,["F"]=Enum.KeyCode.F,["G"]=Enum.KeyCode.G,["H"]=Enum.KeyCode.H,["J"]=Enum.KeyCode.J,["K"]=Enum.KeyCode.K,["L"]=Enum.KeyCode.L,["Z"]=Enum.KeyCode.Z,["X"]=Enum.KeyCode.X,["C"]=Enum.KeyCode.C,["V"]=Enum.KeyCode.V,["B"]=Enum.KeyCode.B,["N"]=Enum.KeyCode.N,["M"]=Enum.KeyCode.M,[","]=Enum.KeyCode.Comma,["."]=Enum.KeyCode.Period,["/"]=Enum.KeyCode.Slash,["SPACE"]=Enum.KeyCode.Space,["ENTER"]=Enum.KeyCode.Return,["BACK"]=Enum.KeyCode.Backspace,["SHIFT"]=Enum.KeyCode.LeftShift,["CTRL"]=Enum.KeyCode.LeftControl,["←"]=Enum.KeyCode.Left,["→"]=Enum.KeyCode.Right,["↑"]=Enum.KeyCode.Up,["↓"]=Enum.KeyCode.Down}
+    local function mk(txt, x, y, w)
+        local b = Instance.new("TextButton", KFrame); b.Text = txt; b.Size = UDim2.new(0, w or 36, 0, 32); b.Position = UDim2.new(0, x, 0, y + 40); b.BackgroundColor3 = Color3.fromRGB(35,35,35); b.TextColor3 = Color3.new(1,1,1); b.Font = Enum.Font.SourceSansBold
+        b.MouseButton1Down:Connect(function() local kc = keyMap[txt] if kc then VIM:SendKeyEvent(true, kc, false, game) b.BackgroundColor3 = Color3.fromRGB(200,0,255) end end)
+        b.MouseButton1Up:Connect(function() local kc = keyMap[txt] if kc then VIM:SendKeyEvent(false, kc, false, game) b.BackgroundColor3 = Color3.fromRGB(35,35,35) end end)
+    end
+    local rs = {{"1","2","3","4","5","6","7","8","9","0","BACK"},{"Q","W","E","R","T","Y","U","I","O","P"},{"A","S","D","F","G","H","J","K","L","ENTER"},{"SHIFT","Z","X","C","V","B","N","M",",",".","/"},{"CTRL","SPACE","←","↑","↓","→"}}
+    local ky = 10; for _,r in ipairs(rs) do local kx = 10; for _,k in ipairs(r) do local kw = (k=="SPACE" and 180) or (k=="ENTER" and 70) or (k=="BACK" and 70) or (k=="SHIFT" and 60) or (k=="CTRL" and 60) or 36; mk(k, kx, ky, kw); kx = kx + kw + 6 end; ky = ky + 38 end
+    local cl = Instance.new("TextButton", KFrame); cl.Size = UDim2.new(0,22,0,22); cl.Position = UDim2.new(1,-26,0,4); cl.Text = "X"; cl.TextColor3 = Color3.new(1,0,0); cl.BackgroundTransparency = 1; cl.MouseButton1Click:Connect(function() KFrame:Destroy() end)
+end
+
+local TabHolder = Instance.new("Frame", MainFrame); TabHolder.Size = UDim2.new(1, 0, 0, 30); TabHolder.Position = UDim2.new(0, 0, 0, 35); TabHolder.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+local ExecTab = Instance.new("TextButton", TabHolder); ExecTab.Size = UDim2.new(0.33, 0, 1, 0); ExecTab.Text = "Executor"; ExecTab.BackgroundColor3 = Color3.fromRGB(30,30,30); ExecTab.TextColor3 = Color3.new(1,1,1); ExecTab.Font = Enum.Font.GothamBold
+local ScriptTab = Instance.new("TextButton", TabHolder); ScriptTab.Size = UDim2.new(0.33, 0, 1, 0); ScriptTab.Position = UDim2.new(0.33, 0, 0, 0); ScriptTab.Text = "Scripts"; ScriptTab.BackgroundColor3 = Color3.fromRGB(30,30,30); ScriptTab.TextColor3 = Color3.new(1,1,1); ScriptTab.Font = Enum.Font.GothamBold
+local UtilTab = Instance.new("TextButton", TabHolder); UtilTab.Size = UDim2.new(0.34, 0, 1, 0); UtilTab.Position = UDim2.new(0.66, 0, 0, 0); UtilTab.Text = "Utility"; UtilTab.BackgroundColor3 = Color3.fromRGB(30,30,30); UtilTab.TextColor3 = Color3.new(1,1,1); UtilTab.Font = Enum.Font.GothamBold
+
+local Pages = Instance.new("Frame", MainFrame); Pages.Size = UDim2.new(1, 0, 1, -65); Pages.Position = UDim2.new(0, 0, 0, 65); Pages.BackgroundTransparency = 1
+local ExecPage = Instance.new("Frame", Pages); ExecPage.Size = UDim2.new(1, 0, 1, 0); ExecPage.BackgroundTransparency = 1
+local ScriptPage = Instance.new("Frame", Pages); ScriptPage.Size = UDim2.new(1, 0, 1, 0); ScriptPage.BackgroundTransparency = 1; ScriptPage.Visible = false
+local UtilPage = Instance.new("Frame", Pages); UtilPage.Size = UDim2.new(1, 0, 1, 0); UtilPage.BackgroundTransparency = 1; UtilPage.Visible = false
+
+ExecTab.MouseButton1Click:Connect(function() ExecPage.Visible = true; ScriptPage.Visible = false; UtilPage.Visible = false end)
+ScriptTab.MouseButton1Click:Connect(function() ExecPage.Visible = false; ScriptPage.Visible = true; UtilPage.Visible = false end)
+UtilTab.MouseButton1Click:Connect(function() ExecPage.Visible = false; ScriptPage.Visible = false; UtilPage.Visible = true end)
+
+local InputBox = Instance.new("TextBox", ExecPage); InputBox.Size = UDim2.new(0.95, 0, 0, 150); InputBox.Position = UDim2.new(0.025, 0, 0.02, 0); InputBox.BackgroundColor3 = Color3.fromRGB(25, 25, 25); InputBox.TextColor3 = Color3.new(1, 1, 1); InputBox.Text = ""; InputBox.MultiLine = true; InputBox.Font = Enum.Font.Code; InputBox.TextSize = 14
+local RunBtn = Instance.new("TextButton", ExecPage); RunBtn.Text = "Execute"; RunBtn.Size = UDim2.new(0.3, 0, 0, 35); RunBtn.Position = UDim2.new(0.025, 0, 0, 160); RunBtn.BackgroundColor3 = Color3.fromRGB(0, 200, 0); RunBtn.TextColor3 = Color3.new(1,1,1); RunBtn.Font = Enum.Font.GothamBold
+local ClearBtn = Instance.new("TextButton", ExecPage); ClearBtn.Text = "CLEAR"; ClearBtn.Size = UDim2.new(0.3, 0, 0, 35); ClearBtn.Position = UDim2.new(0.35, 0, 0, 160); ClearBtn.BackgroundColor3 = Color3.fromRGB(255, 0, 0); ClearBtn.TextColor3 = Color3.new(1,1,1); ClearBtn.Font = Enum.Font.GothamBold
+local CopyBtn = Instance.new("TextButton", ExecPage); CopyBtn.Text = "COPY"; CopyBtn.Size = UDim2.new(0.3, 0, 0, 35); CopyBtn.Position = UDim2.new(0.675, 0, 0, 160); CopyBtn.BackgroundColor3 = Color3.fromRGB(0, 0, 255); CopyBtn.TextColor3 = Color3.new(1,1,1); CopyBtn.Font = Enum.Font.GothamBold
+local ResetBtn = Instance.new("TextButton", ExecPage); ResetBtn.Text = "RESET CHARACTER"; ResetBtn.Size = UDim2.new(0.95, 0, 0, 35); ResetBtn.Position = UDim2.new(0.025, 0, 0, 205); ResetBtn.BackgroundColor3 = Color3.fromRGB(255, 0, 0); ResetBtn.TextColor3 = Color3.new(1,1,1); ResetBtn.Font = Enum.Font.GothamBold
+
+ClearBtn.MouseButton1Click:Connect(function() InputBox.Text = "" end)
+CopyBtn.MouseButton1Click:Connect(function() setclipboard(InputBox.Text) end)
+
+local sS = Instance.new("ScrollingFrame", ScriptPage); sS.Size = UDim2.new(1, 0, 1, 0); sS.BackgroundTransparency = 1; sS.CanvasSize = UDim2.new(0, 0, 0, 600); sS.ScrollBarThickness = 3
+local function addS(n, c, k)
+    local b = Instance.new("TextButton", sS); b.Size = UDim2.new(0.9, 0, 0, 35); b.Position = UDim2.new(0.05, 0, 0, (#sS:GetChildren()-1)*40); b.BackgroundColor3 = Color3.fromRGB(35,35,35); b.Text = n; b.TextColor3 = Color3.new(1,1,1); b.Font = Enum.Font.GothamBold; Instance.new("UICorner", b)
+    b.MouseButton1Click:Connect(function() 
+        if k then 
+            OpenKeyboard() 
+        else 
+            local finalCode = c:gsub("yournamehere", lp.Name):gsub("YourNameHere", lp.Name):gsub("YOURNAMEHERE", lp.Name):gsub("Username", lp.Name):gsub("UserNameHere", lp.Name):gsub("YourName", lp.Name)
+            InputBox.Text = finalCode
+            ExecPage.Visible = true; ScriptPage.Visible = false 
+        end 
+    end)
+end
+
+addS("∞•T2W KEYBOARD•∞", "", true)
+addS("GONER", 'require(4513235536).G("Username")')
+addS("ExSer Hub (lalol hub)", 'require(0x308BC2E6B)["ExSer Cracked by LALOL Hub"]("Username")')
+addS("NUKE GUI", 'require(4832967293):Fire("Username")')
+addS("CADUCUS", 'require(5686002742):Fire("Username","caducus")') 
+addS("XESTER", 'require(3418687354).load("Username")')
+addS("TROLL GUI", 'require(13581457513):outthemoon("Username")')
+addS("POLLOWGUI V.12", 'require(88414619409994).LoadV12("YOURNAMEHERE")')
+addS("k00pkidd gui", 'require(14829670677).EDITL0L("UserNameHere")')
+addS("ALL SEEING HAND", 'require(5375399205).Player("Username")')
+addS("HD ADMIN", 'require(7192763922).load("Username")')
+addS("1x1x1x1", 'require(6858594080).KrnKidsSus("Username")')
+addS("SENSATION", 'require(100263845596551)("Username", ColorSequence.new(Color3.fromRGB(71, 148, 253), Color3.fromRGB(71, 253, 160)), "Standard")')
+addS("SERVER ADMIN", 'require(4665394711).load("Username")')
+
+TarName.Parent = UtilPage; TarName.Size = UDim2.new(0.45,0,0,35); TarName.Position = UDim2.new(0.025,0,0.02,0); TarName.PlaceholderText = "Player Name..."; TarName.BackgroundColor3 = Color3.fromRGB(25,25,25); TarName.TextColor3 = Color3.new(1,1,1); Instance.new("UICorner", TarName); TarName.Font = Enum.Font.GothamBold
+MsgBox.Parent = UtilPage; MsgBox.Size = UDim2.new(0.45,0,0,35); MsgBox.Position = UDim2.new(0.525,0,0.02,0); MsgBox.PlaceholderText = "Msg/Reason..."; MsgBox.BackgroundColor3 = Color3.fromRGB(25,25,25); MsgBox.TextColor3 = Color3.new(1,1,1); Instance.new("UICorner", MsgBox); MsgBox.Font = Enum.Font.GothamBold
+
+local uS = Instance.new("ScrollingFrame", UtilPage); uS.Size = UDim2.new(1,0,0,260); uS.Position = UDim2.new(0,0,0,50); uS.BackgroundTransparency = 1; uS.CanvasSize = UDim2.new(0,0,0,500)
+local function addU(n, c, col)
+    local b = Instance.new("TextButton", uS); b.Size = UDim2.new(0.9,0,0,35); b.Position = UDim2.new(0.05,0,0,(#uS:GetChildren()-1)*40); b.Text = n; b.BackgroundColor3 = col or Color3.fromRGB(35,35,35); b.TextColor3 = Color3.new(1,1,1); b.Font = Enum.Font.GothamBold; Instance.new("UICorner", b)
+    b.MouseButton1Click:Connect(function() if foundRemote then foundRemote:FireServer(c:gsub("TARGET", TarName.Text):gsub("MSG", MsgBox.Text)) end end)
+end
+
+addU("PERM BAN", "local id = game.Players['TARGET'].UserId; local ds = game:GetService('DataStoreService'):GetDataStore('BanList'); ds:SetAsync(tostring(id), true); game.Players['TARGET']:Kick('MSG')", Color3.fromRGB(150,0,0))
+addU("BAN", "game.Players['TARGET']:Kick('Banned: MSG')", Color3.fromRGB(200,0,0))
+addU("KICK", "game.Players['TARGET']:Kick('MSG')")
+addU("KILL", "game.Players['TARGET'].Character:BreakJoints()")
+addU("LOOP KILL", "local t = game.Players['TARGET']; while t and t.Parent do if t.Character then t.Character:BreakJoints() end task.wait(0.5) end")
+addU("HINT", "local h=Instance.new('Hint', workspace); h.Text='MSG'; task.wait(10); h:Destroy()")
+addU("DESTROY ALL HINTS/MSGS", [[for _,v in pairs(workspace:GetChildren()) do if (v:IsA('Hint') or v:IsA('Message')) and v.Name ~= 'T2W_BRANDING' then v:Destroy() end end]])
+
+RunBtn.MouseButton1Click:Connect(function() if foundRemote then foundRemote:FireServer(InputBox.Text) end end)
+ResetBtn.MouseButton1Click:Connect(function() if foundRemote then foundRemote:FireServer("game.Players['"..lp.Name.."']:LoadCharacter()") end end)
+
+local TglB = Instance.new("TextButton", ScreenGui); TglB.Size = UDim2.new(0, 60, 0, 60); TglB.Position = UDim2.new(0, 50, 0, 50); TglB.BackgroundColor3 = Color3.fromRGB(20, 20, 20); TglB.Text = "T2W"; TglB.TextColor3 = Color3.new(1,1,1); TglB.Font = Enum.Font.GothamBold; TglB.TextSize = 20; makeDraggable(TglB); Instance.new("UICorner", TglB).CornerRadius = UDim.new(1, 0)
+local TglS = Instance.new("UIStroke", TglB); TglS.Thickness = 3
+
+TglB.MouseButton1Click:Connect(function()
+    if foundRemote then MainFrame.Visible = not MainFrame.Visible; ScanFrame.Visible = false
+    else ScanFrame.Visible = not ScanFrame.Visible; MainFrame.Visible = false end
+end)
+
+task.spawn(function()
+    while true do
+        local c = Color3.fromHSV(tick()%5/5, 1, 1)
+        MainStroke.Color = c; Title.TextColor3 = c; TglS.Color = c; ScanStroke.Color = c; ScanTitle.TextColor3 = c
+        TglB.Rotation = math.sin(tick() * 4) * 15; task.wait()
+    end
+end)
+
